@@ -1,0 +1,128 @@
+<div class="edit-page">
+  <a routerLink="/admin" class="back-link">← Back to Admin</a>
+
+  @if (loading()) {
+    <div class="loading skeleton"></div>
+  } @else {
+    @if (fundValue; as f) {
+    <div class="card">
+      <h1>Edit Fund</h1>
+
+      <div class="form-group">
+        <label>ID</label>
+        <input type="text" [value]="f.id" readonly disabled class="readonly" />
+      </div>
+
+      <div class="form-group">
+        <label for="edit-name">Name</label>
+        <input
+          id="edit-name"
+          type="text"
+          [ngModel]="f.name"
+          (ngModelChange)="updateName($event)"
+          (blur)="onBlur('name', f.name)"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="edit-currency">Currency</label>
+        <input
+          id="edit-currency"
+          type="text"
+          [ngModel]="f.currency"
+          (ngModelChange)="updateCurrency($event)"
+          (blur)="onBlur('currency', f.currency)"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="edit-fundSize">Fund size</label>
+        <input
+          id="edit-fundSize"
+          type="number"
+          step="0.01"
+          [ngModel]="f.fundSize"
+          (ngModelChange)="updateFundSize($event)"
+          (blur)="onBlur('fundSize', f.fundSize)"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="edit-vintage">Vintage</label>
+        <input
+          id="edit-vintage"
+          type="number"
+          [ngModel]="f.vintage"
+          (ngModelChange)="updateVintage($event)"
+          (blur)="onBlur('vintage', f.vintage)"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="edit-strategies">Strategies (comma-separated)</label>
+        <input
+          id="edit-strategies"
+          type="text"
+          [ngModel]="f.strategies.join(', ')"
+          (ngModelChange)="updateStrategies($event)"
+          (blur)="onBlur('strategies', f.strategies.join(', '))"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="edit-geographies">Geographies (comma-separated)</label>
+        <input
+          id="edit-geographies"
+          type="text"
+          [ngModel]="f.geographies.join(', ')"
+          (ngModelChange)="updateGeographies($event)"
+          (blur)="onBlur('geographies', f.geographies.join(', '))"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="edit-managers">Managers (comma-separated)</label>
+        <input
+          id="edit-managers"
+          type="text"
+          [ngModel]="f.managers.join(', ')"
+          (ngModelChange)="updateManagers($event)"
+          (blur)="onBlur('managers', f.managers.join(', '))"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="edit-description">Description</label>
+        <textarea
+          id="edit-description"
+          rows="3"
+          [ngModel]="f.description"
+          (ngModelChange)="updateDescription($event)"
+          (blur)="onBlur('description', f.description)"
+        ></textarea>
+      </div>
+
+      @if (saveStatus() === 'saved') {
+        <p class="status saved">Saved ✓</p>
+      }
+      @if (saveStatus() === 'error') {
+        <p class="status error">Failed to save. Please try again.</p>
+      }
+
+      <div class="danger-zone">
+        <h2>Danger zone</h2>
+        <p>Deleting this fund cannot be undone.</p>
+        @if (!deleteConfirm()) {
+          <button type="button" class="btn-danger" (click)="deleteConfirm.set(true)">Delete Fund</button>
+        } @else {
+          <p class="confirm-msg">Are you sure you want to delete <strong>{{ f.name }}</strong>? This cannot be undone.</p>
+          <button type="button" class="btn-danger" (click)="deleteFund()">Yes, delete</button>
+          <button type="button" class="btn-secondary" (click)="deleteConfirm.set(false)">Cancel</button>
+        }
+      </div>
+    </div>
+    } @else {
+      <p class="error">Fund not found.</p>
+    }
+  }
+</div>

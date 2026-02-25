@@ -1,0 +1,478 @@
+<div class="h-full bg-white dark:bg-gray-900">
+  <!-- Header (replaces side panel) -->
+  <header
+    class="relative bg-gray-800 dark:bg-gray-800/50 dark:after:pointer-events-none dark:after:absolute dark:after:inset-x-0 dark:after:bottom-0 dark:after:h-px dark:after:bg-white/10"
+  >
+    <div class="mx-auto max-w-7xl px-2 sm:px-4 lg:divide-y lg:divide-white/10 lg:px-8">
+      <div class="relative flex h-16 justify-between">
+        <div class="relative z-10 flex px-2 lg:px-0">
+          <div class="flex shrink-0 items-center">
+            <a routerLink="/" class="text-lg font-semibold text-white hover:text-gray-200">Fund Admin</a>
+          </div>
+        </div>
+        <div class="relative z-0 flex flex-1 items-center justify-center px-2 sm:absolute sm:inset-0">
+          <div class="grid w-full max-w-xs grid-cols-1">
+            <button
+              type="button"
+              (click)="openSearch()"
+              class="col-start-1 row-start-1 flex w-full items-center justify-center rounded-md border-0 bg-white/5 py-1.5 px-3 text-sm text-gray-300 outline outline-1 -outline-offset-1 outline-white/10 hover:bg-white/10 hover:text-white focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500"
+            >
+              <span>Search funds...</span>
+            </button>
+          </div>
+        </div>
+        <div class="relative z-10 flex items-center lg:hidden">
+          <button
+            type="button"
+            (click)="toggleMobileMenu()"
+            class="group relative inline-flex items-center justify-center rounded-md p-2 text-gray-400 hover:bg-white/5 hover:text-gray-300 focus:outline-2 focus:-outline-offset-1 focus:outline-indigo-500"
+          >
+            <span class="sr-only">{{ mobileMenuOpen() ? 'Close menu' : 'Open menu' }}</span>
+            <svg class="block size-6" [class.hidden]="mobileMenuOpen()" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+            <svg class="size-6" [class.hidden]="!mobileMenuOpen()" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav aria-label="Global" class="hidden lg:flex lg:space-x-8 lg:py-2">
+        @for (item of navigation; track item.name) {
+          <a
+            [routerLink]="item.href"
+            [attr.aria-current]="isNavCurrent(item.href) ? 'page' : null"
+            [class]="classNames(
+              isNavCurrent(item.href)
+                ? 'bg-gray-900 text-white dark:bg-gray-950/50'
+                : 'text-gray-300 hover:bg-white/5 hover:text-white',
+              'inline-flex items-center rounded-md px-3 py-2 text-sm font-medium'
+            )"
+          >
+            {{ item.name }}
+          </a>
+        }
+      </nav>
+    </div>
+
+    <!-- Mobile menu panel -->
+    @if (mobileMenuOpen()) {
+      <nav aria-label="Global" class="lg:hidden">
+        <div class="space-y-1 px-2 pt-2 pb-3">
+          @for (item of navigation; track item.name) {
+            <a
+              [routerLink]="item.href"
+              (click)="closeMobileMenu()"
+              [attr.aria-current]="isNavCurrent(item.href) ? 'page' : null"
+              [class]="classNames(
+                isNavCurrent(item.href)
+                  ? 'bg-gray-900 text-white dark:bg-gray-950/50'
+                  : 'text-gray-300 hover:bg-white/5 hover:text-white',
+                'block rounded-md px-3 py-2 text-base font-medium'
+              )"
+            >
+              {{ item.name }}
+            </a>
+          }
+        </div>
+      </nav>
+    }
+  </header>
+
+  <!-- Search combobox dialog -->
+  @if (searchOpen()) {
+    <div class="relative z-50" role="dialog" aria-modal="true" aria-label="Search funds">
+      <!-- Backdrop: blur + dim; click to close -->
+      <div
+        class="fixed inset-0 bg-gray-500/25 backdrop-blur-sm transition-opacity dark:bg-gray-900/60"
+        (click)="closeSearch()"
+      ></div>
+      <!-- Overlay: click outside modal (on this area) also closes -->
+      <div
+        class="fixed inset-0 z-10 w-screen overflow-y-auto p-4 sm:p-6 md:p-20"
+        (click)="closeSearch()"
+      >
+        <div
+          class="mx-auto max-w-xl transform divide-y divide-gray-100 overflow-hidden rounded-xl bg-white shadow-2xl outline outline-1 outline-black/5 dark:divide-white/10 dark:bg-gray-900 dark:outline-white/10"
+          (click)="$event.stopPropagation()"
+        >
+          <div class="grid grid-cols-1">
+            <input
+              type="text"
+              autofocus
+              class="col-start-1 row-start-1 h-12 w-full border-0 bg-transparent py-0 pl-11 pr-4 text-base text-gray-900 outline-none placeholder:text-gray-400 sm:text-sm dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
+              placeholder="Search..."
+              [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event)"
+            />
+            <svg
+              class="pointer-events-none col-start-1 row-start-1 ml-4 size-5 self-center text-gray-400 dark:text-gray-500"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+            </svg>
+          </div>
+
+          @if (searchFilteredFunds().length > 0) {
+            <ul class="max-h-72 scroll-py-2 overflow-y-auto py-2 text-sm text-gray-800 dark:text-gray-300">
+              @for (fund of searchFilteredFunds(); track fund.id) {
+                <li>
+                  <button
+                    type="button"
+                    (click)="selectFund(fund)"
+                    class="w-full cursor-default px-4 py-2 text-left select-none hover:bg-indigo-600 hover:text-white focus:bg-indigo-600 focus:text-white focus:outline-none dark:hover:bg-indigo-500 dark:focus:bg-indigo-500"
+                  >
+                    {{ fund.name }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (searchQuery().trim() !== '' && searchFilteredFunds().length === 0) {
+            <p class="p-4 text-sm text-gray-500 dark:text-gray-400">No funds found.</p>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Edit fund modal (description list layout) -->
+  @if (editModalOpen()) {
+    <div class="relative z-50" role="dialog" aria-modal="true" aria-labelledby="edit-fund-title">
+      <div
+        class="fixed inset-0 bg-gray-500/25 backdrop-blur-sm transition-opacity dark:bg-gray-900/60"
+        (click)="closeEditModal()"
+      ></div>
+      <div
+        class="fixed inset-0 z-10 w-screen overflow-y-auto p-4 sm:p-6 md:p-20"
+        (click)="closeEditModal()"
+      >
+        <div
+          class="mx-auto max-w-2xl rounded-xl bg-white shadow-2xl outline outline-1 outline-black/5 dark:bg-gray-900 dark:outline-white/10"
+          (click)="$event.stopPropagation()"
+        >
+          <div class="px-4 py-4 sm:px-6 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
+            <h2 id="edit-fund-title" class="text-base font-semibold text-gray-900 dark:text-white">Fund Information</h2>
+            <button type="button" (click)="closeEditModal()" class="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/10 dark:hover:text-white">
+              <span class="sr-only">Close</span>
+              <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+          </div>
+          <div class="px-4 sm:px-6 py-4">
+            @if (editFundLoading()) {
+              <div class="flex items-center justify-center py-12">
+                <div class="h-8 w-8 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent"></div>
+              </div>
+            } @else {
+              @if (editFund(); as f) {
+              <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Edit fund details below. Changes save when you blur each field.</p>
+              <div class="mt-6 border-t border-gray-100 dark:border-white/10">
+                <dl class="divide-y divide-gray-100 dark:divide-white/10">
+                  <div class="px-0 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt class="text-sm font-medium text-gray-900 dark:text-gray-100">Name</dt>
+                    <dd class="mt-1 text-sm text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-400">
+                      <input
+                        type="text"
+                        [ngModel]="f.name"
+                        (ngModelChange)="updateEditFund('name', $event)"
+                        (blur)="onEditBlur('name', f.name)"
+                        class="block w-full rounded-md border border-gray-300 py-1.5 pl-3 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-white sm:text-sm"
+                      />
+                    </dd>
+                  </div>
+                  <div class="px-0 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt class="text-sm font-medium text-gray-900 dark:text-gray-100">Currency</dt>
+                    <dd class="mt-1 text-sm text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-400">
+                      <input
+                        type="text"
+                        [ngModel]="f.currency"
+                        (ngModelChange)="updateEditFund('currency', $event)"
+                        (blur)="onEditBlur('currency', f.currency)"
+                        class="block w-full rounded-md border border-gray-300 py-1.5 pl-3 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-white sm:text-sm"
+                      />
+                    </dd>
+                  </div>
+                  <div class="px-0 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt class="text-sm font-medium text-gray-900 dark:text-gray-100">Fund size</dt>
+                    <dd class="mt-1 text-sm text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-400">
+                      <input
+                        type="number"
+                        step="0.01"
+                        [ngModel]="f.fundSize"
+                        (ngModelChange)="updateEditFund('fundSize', $event !== '' && $event !== null ? +$event : 0)"
+                        (blur)="onEditBlur('fundSize', f.fundSize)"
+                        class="block w-full rounded-md border border-gray-300 py-1.5 pl-3 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-white sm:text-sm"
+                      />
+                    </dd>
+                  </div>
+                  <div class="px-0 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt class="text-sm font-medium text-gray-900 dark:text-gray-100">Vintage</dt>
+                    <dd class="mt-1 text-sm text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-400">
+                      <input
+                        type="number"
+                        [ngModel]="f.vintage"
+                        (ngModelChange)="updateEditFund('vintage', $event !== '' && $event !== null ? +$event : 0)"
+                        (blur)="onEditBlur('vintage', f.vintage)"
+                        class="block w-full rounded-md border border-gray-300 py-1.5 pl-3 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-white sm:text-sm"
+                      />
+                    </dd>
+                  </div>
+                  <div class="px-0 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt class="text-sm font-medium text-gray-900 dark:text-gray-100">Strategies</dt>
+                    <dd class="mt-1 text-sm text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-400">
+                      <input
+                        type="text"
+                        [ngModel]="f.strategies.join(', ')"
+                        (ngModelChange)="setEditStrategies($event)"
+                        (blur)="onEditBlur('strategies', f.strategies.join(', '))"
+                        class="block w-full rounded-md border border-gray-300 py-1.5 pl-3 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-white sm:text-sm"
+                        placeholder="Comma-separated"
+                      />
+                    </dd>
+                  </div>
+                  <div class="px-0 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt class="text-sm font-medium text-gray-900 dark:text-gray-100">Geographies</dt>
+                    <dd class="mt-1 text-sm text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-400">
+                      <input
+                        type="text"
+                        [ngModel]="f.geographies.join(', ')"
+                        (ngModelChange)="setEditGeographies($event)"
+                        (blur)="onEditBlur('geographies', f.geographies.join(', '))"
+                        class="block w-full rounded-md border border-gray-300 py-1.5 pl-3 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-white sm:text-sm"
+                        placeholder="Comma-separated"
+                      />
+                    </dd>
+                  </div>
+                  <div class="px-0 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt class="text-sm font-medium text-gray-900 dark:text-gray-100">Managers</dt>
+                    <dd class="mt-1 text-sm text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-400">
+                      <input
+                        type="text"
+                        [ngModel]="f.managers.join(', ')"
+                        (ngModelChange)="setEditManagers($event)"
+                        (blur)="onEditBlur('managers', f.managers.join(', '))"
+                        class="block w-full rounded-md border border-gray-300 py-1.5 pl-3 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-white sm:text-sm"
+                        placeholder="Comma-separated"
+                      />
+                    </dd>
+                  </div>
+                  <div class="px-0 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt class="text-sm font-medium text-gray-900 dark:text-gray-100">Description</dt>
+                    <dd class="mt-1 text-sm text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-400">
+                      <textarea
+                        rows="3"
+                        [ngModel]="f.description"
+                        (ngModelChange)="updateEditFund('description', $event)"
+                        (blur)="onEditBlur('description', f.description)"
+                        class="block w-full rounded-md border border-gray-300 py-1.5 pl-3 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-white sm:text-sm"
+                      ></textarea>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+              @if (editSaveStatus() === 'saved') {
+                <p class="mt-3 text-sm text-green-600 dark:text-green-400">Saved</p>
+              }
+              @if (editSaveStatus() === 'error') {
+                <p class="mt-3 text-sm text-red-600 dark:text-red-400">Failed to save. Please try again.</p>
+              }
+              <div class="mt-6 border-t border-gray-200 dark:border-white/10 pt-4">
+                <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Danger zone</h3>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Deleting this fund cannot be undone.</p>
+                @if (!editDeleteConfirm()) {
+                  <button type="button" (click)="editDeleteConfirm.set(true)" class="mt-3 inline-flex items-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500">Delete Fund</button>
+                } @else {
+                  <p class="mt-3 text-sm text-gray-700 dark:text-gray-300">Are you sure you want to delete <strong>{{ f.name }}</strong>? This cannot be undone.</p>
+                  <div class="mt-3 flex gap-x-2">
+                    <button type="button" (click)="deleteEditFund()" class="inline-flex items-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500">Yes, delete</button>
+                    <button type="button" (click)="editDeleteConfirm.set(false)" class="inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-white dark:ring-white/10">Cancel</button>
+                  </div>
+                }
+              </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <main class="admin-main">
+    <header>
+      <!-- Heading -->
+        <div class="flex flex-col items-start justify-between gap-x-8 gap-y-4 bg-gray-50 px-4 py-4 sm:flex-row sm:items-center sm:px-6 lg:px-8 dark:bg-gray-800/50">
+          <div>
+            <div class="flex items-center gap-x-3">
+              <div class="flex-none rounded-full bg-green-500/10 p-1 text-green-500 dark:bg-green-400/10 dark:text-green-400">
+                <div class="size-2 rounded-full bg-current"></div>
+              </div>
+              <h1 class="flex gap-x-3 text-base font-semibold leading-7 text-gray-900 dark:text-white">
+                <span>Fund Data</span>
+                <span class="text-gray-400 dark:text-gray-400">/</span>
+                <span>Admin</span>
+              </h1>
+            </div>
+            <p class="mt-2 text-xs leading-6 text-gray-500 dark:text-gray-300">Filter and sort funds from the data table below.</p>
+          </div>
+          <div class="rounded-full bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-500 ring-1 ring-indigo-200 ring-inset dark:bg-indigo-400/10 dark:text-indigo-400 dark:ring-indigo-400/30">
+            {{ filteredAndSorted().length }} of {{ funds().length }} funds
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 bg-gray-50 sm:grid-cols-2 lg:grid-cols-4 dark:bg-gray-800/50">
+          <div class="border-t border-gray-200/50 px-4 py-6 sm:px-6 lg:px-8 dark:border-white/5">
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-300">Total funds</p>
+            <p class="mt-2 flex items-baseline gap-x-2">
+              <span class="text-4xl font-semibold tracking-tight text-gray-900 dark:text-white">{{ funds().length }}</span>
+            </p>
+          </div>
+          <div class="border-t border-l border-gray-200/50 px-4 py-6 sm:px-6 lg:px-8 dark:border-white/5">
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-300">Showing</p>
+            <p class="mt-2 flex items-baseline gap-x-2">
+              <span class="text-4xl font-semibold tracking-tight text-gray-900 dark:text-white">{{ filteredAndSorted().length }}</span>
+            </p>
+          </div>
+          <div class="border-t border-gray-200/50 px-4 py-6 sm:px-6 lg:px-8 lg:border-l dark:border-white/5">
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-300">Currencies</p>
+            <p class="mt-2 flex items-baseline gap-x-2">
+              <span class="text-4xl font-semibold tracking-tight text-gray-900 dark:text-white">{{ uniqueCurrencies().length }}</span>
+            </p>
+          </div>
+          <div class="border-t border-l border-gray-200/50 px-4 py-6 sm:px-6 lg:px-8 dark:border-white/5">
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-300">Avg fund size</p>
+            <p class="mt-2 flex items-baseline gap-x-2">
+              <span class="text-4xl font-semibold tracking-tight text-gray-900 dark:text-white">{{ avgFundSize() }}</span>
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <!-- Filters -->
+      <div class="border-b border-gray-200 bg-white px-4 py-4 sm:px-6 lg:px-8 dark:border-white/5 dark:bg-gray-900">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-semibold text-gray-900 dark:text-white">Filters</h2>
+          <button
+            type="button"
+            (click)="clearFilters()"
+            class="text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+          >
+            Clear filters
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
+          <div>
+            <label for="f-currency" class="block text-xs font-medium text-gray-500 dark:text-gray-300">Currency</label>
+            <select id="f-currency" [ngModel]="filterCurrency()" (ngModelChange)="filterCurrency.set($event)" class="mt-1 block w-full rounded-md border border-gray-300 py-1.5 pl-2 pr-8 text-sm text-gray-900 focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-gray-100">
+              <option value="">All</option>
+              @for (c of uniqueCurrencies(); track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+          </div>
+          <div>
+            <label for="f-strategy" class="block text-xs font-medium text-gray-500 dark:text-gray-300">Strategy</label>
+            <select id="f-strategy" [ngModel]="filterStrategy()" (ngModelChange)="filterStrategy.set($event)" class="mt-1 block w-full rounded-md border border-gray-300 py-1.5 pl-2 pr-8 text-sm text-gray-900 focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-gray-100">
+              <option value="">All</option>
+              @for (s of uniqueStrategies(); track s) { <option [value]="s">{{ s }}</option> }
+            </select>
+          </div>
+          <div>
+            <label for="f-geography" class="block text-xs font-medium text-gray-500 dark:text-gray-300">Geography</label>
+            <select id="f-geography" [ngModel]="filterGeography()" (ngModelChange)="filterGeography.set($event)" class="mt-1 block w-full rounded-md border border-gray-300 py-1.5 pl-2 pr-8 text-sm text-gray-900 focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-gray-100">
+              <option value="">All</option>
+              @for (g of uniqueGeographies(); track g) { <option [value]="g">{{ g }}</option> }
+            </select>
+          </div>
+          <div>
+            <label for="f-manager" class="block text-xs font-medium text-gray-500 dark:text-gray-300">Manager</label>
+            <select id="f-manager" [ngModel]="filterManager()" (ngModelChange)="filterManager.set($event)" class="mt-1 block w-full rounded-md border border-gray-300 py-1.5 pl-2 pr-8 text-sm text-gray-900 focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-gray-100">
+              <option value="">All</option>
+              @for (m of uniqueManagers(); track m) { <option [value]="m">{{ m }}</option> }
+            </select>
+          </div>
+          <div class="flex gap-x-2">
+            <div class="flex-1">
+              <label for="f-vmin" class="block text-xs font-medium text-gray-500 dark:text-gray-300">Vintage min</label>
+              <input id="f-vmin" type="number" [ngModel]="filterVintageMin()" (ngModelChange)="filterVintageMin.set($event ? +$event : null)" placeholder="e.g. 2010" class="mt-1 block w-full rounded-md border border-gray-300 py-1.5 pl-3 text-sm text-gray-900 focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-400" />
+            </div>
+            <div class="flex-1">
+              <label for="f-vmax" class="block text-xs font-medium text-gray-500 dark:text-gray-300">Vintage max</label>
+              <input id="f-vmax" type="number" [ngModel]="filterVintageMax()" (ngModelChange)="filterVintageMax.set($event ? +$event : null)" placeholder="e.g. 2020" class="mt-1 block w-full rounded-md border border-gray-300 py-1.5 pl-3 text-sm text-gray-900 focus:border-indigo-500 focus:ring-indigo-500 dark:border-white/20 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-400" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Funds table -->
+      <div class="border-t border-gray-200 pt-6 dark:border-white/10">
+        <h2 class="px-4 text-base font-semibold text-gray-900 sm:px-6 lg:px-8 dark:text-white">Funds</h2>
+
+        @if (loading()) {
+          <div class="mt-6 px-4 sm:px-6 lg:px-8">
+            <div class="h-64 animate-pulse rounded-lg bg-gray-200 dark:bg-gray-700"></div>
+          </div>
+        } @else if (filteredAndSorted().length === 0) {
+          <div class="mt-6 px-4 sm:px-6 lg:px-8">
+            <p class="text-gray-500 dark:text-gray-300">No funds match the current filters.</p>
+          </div>
+        } @else {
+          <div class="mt-6 overflow-x-auto rounded-lg dark:bg-gray-900">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+              <colgroup>
+                <col class="w-full sm:w-4/12" />
+                <col class="lg:w-2/12" />
+                <col class="lg:w-2/12" />
+                <col class="lg:w-1/12" />
+                <col class="lg:w-1/12" />
+                <col class="lg:w-1/12" />
+                <col class="lg:w-2/12" />
+                <col class="lg:w-1/12" />
+              </colgroup>
+              <thead class="border-b border-gray-200 text-sm text-gray-900 dark:border-white/10 dark:bg-gray-800/80 dark:text-gray-100">
+                <tr>
+                  <th scope="col" class="py-2 pr-8 pl-4 font-semibold sm:pl-6 lg:pl-8 cursor-pointer hover:bg-gray-50 dark:hover:bg-white/10" (click)="cycleSort('name')">Name {{ sortKey() === 'name' ? (sortDir() === 'asc' ? '↑' : '↓') : '' }}</th>
+                  <th scope="col" class="hidden py-2 pr-8 pl-0 font-semibold sm:table-cell cursor-pointer hover:bg-gray-50 dark:hover:bg-white/10" (click)="cycleSort('strategies')">Strategies {{ sortKey() === 'strategies' ? (sortDir() === 'asc' ? '↑' : '↓') : '' }}</th>
+                  <th scope="col" class="hidden py-2 pr-8 pl-0 font-semibold md:table-cell cursor-pointer hover:bg-gray-50 dark:hover:bg-white/10" (click)="cycleSort('geographies')">Geographies {{ sortKey() === 'geographies' ? (sortDir() === 'asc' ? '↑' : '↓') : '' }}</th>
+                  <th scope="col" class="py-2 pr-4 pl-0 font-semibold cursor-pointer hover:bg-gray-50 dark:hover:bg-white/10" (click)="cycleSort('currency')">Currency {{ sortKey() === 'currency' ? (sortDir() === 'asc' ? '↑' : '↓') : '' }}</th>
+                  <th scope="col" class="hidden py-2 pr-8 pl-0 font-semibold lg:table-cell cursor-pointer hover:bg-gray-50 dark:hover:bg-white/10" (click)="cycleSort('fundSize')">Fund size {{ sortKey() === 'fundSize' ? (sortDir() === 'asc' ? '↑' : '↓') : '' }}</th>
+                  <th scope="col" class="py-2 pr-4 pl-0 font-semibold cursor-pointer hover:bg-gray-50 dark:hover:bg-white/10" (click)="cycleSort('vintage')">Vintage {{ sortKey() === 'vintage' ? (sortDir() === 'asc' ? '↑' : '↓') : '' }}</th>
+                  <th scope="col" class="hidden py-2 pr-8 pl-0 font-semibold lg:table-cell">Managers</th>
+                  <th scope="col" class="py-2 pr-4 pl-0 text-right font-semibold sm:pr-6 lg:pr-8">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 dark:divide-white/10 dark:bg-gray-900">
+                @for (fund of filteredAndSorted(); track fund.id) {
+                  <tr class="fund-row hover:bg-indigo-50/50 dark:hover:bg-white/5" [style.animation-delay]="($index * 35) + 'ms'">
+                    <td class="py-4 pr-8 pl-4 sm:pl-6 lg:pl-8 text-gray-900 dark:text-gray-100">
+                      <a [routerLink]="['/fund', fund.id]" class="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-300 dark:hover:text-indigo-200">{{ fund.name }}</a>
+                    </td>
+                    <td class="hidden py-4 pr-8 pl-0 sm:table-cell text-gray-900 dark:text-gray-200">{{ fund.strategies.join(', ') }}</td>
+                    <td class="hidden py-4 pr-8 pl-0 md:table-cell text-gray-900 dark:text-gray-200">{{ fund.geographies.join(', ') }}</td>
+                    <td class="py-4 pr-4 pl-0 text-gray-900 dark:text-gray-200">{{ fund.currency }}</td>
+                    <td class="hidden py-4 pr-8 pl-0 lg:table-cell text-gray-900 dark:text-gray-200">{{ formatFundSize(fund) }}</td>
+                    <td class="py-4 pr-4 pl-0 text-gray-900 dark:text-gray-200">{{ fund.vintage }}</td>
+                    <td class="hidden py-4 pr-8 pl-0 lg:table-cell text-gray-900 dark:text-gray-200 truncate max-w-[12rem]" [title]="fund.managers.join(', ')">{{ fund.managers.join(', ') }}</td>
+                    <td class="py-4 pr-4 pl-0 text-right sm:pr-6 lg:pr-8">
+                      <button
+                        type="button"
+                        (click)="openEditModal(fund.id)"
+                        class="text-gray-500 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400"
+                        title="Edit"
+                        aria-label="Edit fund"
+                      >
+                        <svg class="size-5 inline" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" /></svg>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </main>
+</div>

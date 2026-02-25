@@ -1,0 +1,45 @@
+<div class="detail-page">
+  <a routerLink="/admin" class="back-link">← Back to Admin</a>
+
+  @if (loading()) {
+    <div class="loading skeleton"></div>
+  } @else {
+    @if (fund(); as f) {
+    <div class="card">
+      <h1>{{ f.name }}</h1>
+      <dl class="detail-list">
+        <div class="detail-row full">
+          <dt>Description</dt>
+          <dd>{{ f.description }}</dd>
+        </div>
+        <div class="detail-row">
+          <dt>Currency</dt>
+          <dd>{{ f.currency }}</dd>
+        </div>
+        <div class="detail-row">
+          <dt>Fund size</dt>
+          <dd>{{ formatFundSize(f) }}</dd>
+        </div>
+        <div class="detail-row">
+          <dt>Vintage</dt>
+          <dd>{{ f.vintage }}</dd>
+        </div>
+        <div class="detail-row full">
+          <dt>Strategies</dt>
+          <dd>{{ f.strategies.join(', ') }}</dd>
+        </div>
+        <div class="detail-row full">
+          <dt>Geographies</dt>
+          <dd>{{ f.geographies.join(', ') }}</dd>
+        </div>
+        <div class="detail-row full">
+          <dt>Managers</dt>
+          <dd>{{ f.managers.join(', ') }}</dd>
+        </div>
+      </dl>
+    </div>
+    } @else {
+      <p class="error">Fund not found.</p>
+    }
+  }
+</div>
